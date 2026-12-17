@@ -20,5 +20,6 @@ What the reader leaves out on purpose (each mover left out is a line in `notes`)
 - lava and magma floors (material name), which are hazards, not floors;
 - movers wider than 6000 uu (rotating sky and cloud rings) and movers without position keyframes that nobody stands near (from their bottom to a jump above their top)
   (ships turning high above CTF-Maul, debris in space on DM-Phobos2);
-- terrain whose three nearest items or path nodes stand far above or below it (hills outside the arena; a raised
-  sniper perch close by is not enough, as on DM-TokaraForest).
+- terrain nobody can walk to: a terrain quad stays only if walkable terrain (no cliff steeper than 45 degrees, no
+  hole) joins it to a quad where some item or path node stands. Hills outside the arena that only a raised sniper
+  perch looks at (DM-TokaraForest) drop out; long slopes between items stay.

@@ -162,8 +162,9 @@ def terrain_faces(inst, pkg, e, props, floors, step=1):
             slope = span / max(d, 1.0)
             if slope > 1.0:  # steeper than 45 degrees: a cliff, not a floor
                 continue
+            # tq: which terrain quad this is, so standable() can follow walkable terrain (removed before the JSON)
             floors.append(dict(v=q, z=sum(zs) / 4, slope=round(1 - 1 / math.sqrt(1 + slope * slope), 3),
-                               src='terrain'))
+                               src='terrain', tq=(e['name'], i // step, j // step)))
             n += 1
     return n
 
@@ -452,10 +453,13 @@ def standable(floors, marks, reach=900.0, below=48.0, above=420.0):
     from shapely.geometry import Point
     from shapely.strtree import STRtree
     if not marks:
+        for f in floors:
+            f.pop('tq', None)
         return floors
     pts = [Point(m[0], m[1]) for m in marks]
     tree = STRtree(pts)
     out = []
+    terrain, seeds = [], set()
     for f in floors:
         # BSP faces are big polygons (a whole room floor): measure from the polygon, not its centre, and reach
         # further, since UT2003 maps place fewer path nodes in BSP rooms than around mesh clutter
@@ -473,17 +477,45 @@ def standable(floors, marks, reach=900.0, below=48.0, above=420.0):
             geom = Point(sum(p[0] for p in f['v']) / len(f['v']), sum(p[1] for p in f['v']) / len(f['v']))
         z = f['z']
         if f.get('src') == 'terrain':
-            # terrain reaches far, so judge it by its nearest marks only: hills outside the arena are within reach
-            # of a raised sniper perch at their height (DM-TokaraForest), but their nearest marks stand far below
-            near = sorted((geom.distance(pts[int(j)]), int(j)) for j in tree.query(geom.buffer(r)))[:3]
-            if any(z - below <= marks[j][2] <= z + above for d, j in near if d <= r):
-                out.append(f)
+            # terrain: a candidate if some mark within the long reach stands at its height; a seed if one stands
+            # within the normal reach. Kept are the candidates that walkable terrain joins to a seed (below)
+            ok = [geom.distance(pts[int(j)]) for j in tree.query(geom.buffer(r))
+                  if z - below <= marks[int(j)][2] <= z + above]
+            ok = [d for d in ok if d <= r]
+            if ok:
+                terrain.append(f)
+                if min(ok) <= reach:
+                    seeds.add(f['tq'])
             continue
         for j in tree.query(geom.buffer(r)):
             m = marks[int(j)]
             if z - below <= m[2] <= z + above and geom.distance(pts[int(j)]) <= r:
                 out.append(f)
                 break
+    out += walkable_terrain(terrain, seeds)
+    return out
+
+
+def walkable_terrain(terrain, seeds):
+    """Terrain quads joined to a seed quad (someone stands near it) through neighbouring candidate quads. Cliffs
+    steeper than 45 degrees and holes are no quads at all, so hills outside the arena that only a raised perch
+    looks at (DM-TokaraForest) stay out, while long walkable slopes between items (AS-Glacier) stay in."""
+    have = {}
+    for f in terrain:
+        have.setdefault(f['tq'], []).append(f)
+    todo = [t for t in seeds if t in have]
+    seen = set(todo)
+    while todo:
+        name, i, j = todo.pop()
+        for n in ((name, i + 1, j), (name, i - 1, j), (name, i, j + 1), (name, i, j - 1)):
+            if n in have and n not in seen:
+                seen.add(n)
+                todo.append(n)
+    out = []
+    for t in seen:
+        for f in have[t]:
+            f.pop('tq', None)
+            out.append(f)
     return out
 
 
