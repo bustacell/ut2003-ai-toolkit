@@ -44,7 +44,11 @@ stairs, lights, actors, world-aligned `Tex`). Materials use their full name, e.g
 - `Shoot-Map.ps1` joins as a spectator with the ForgeCam mutator (`Build-ForgeCam.ps1` copies it into the UT2003
   `System` folder, a new file, nothing stock changed) and screenshots every Note with `Tag=ForgeCam`. A Note's Text
   may carry `fov=NN` (horizontal degrees of a 4:3 frame) and `clean` (hide pickups for that shot). Without `-Bots`
-  it adds `?NumBots=0?MinPlayers=0`, else the game may fill the match with bots.
+  it adds `?NumBots=0?MinPlayers=0`, else the game may fill the match with bots. UT2003 writes its screenshots
+  as `ShotNNNNN.bmp` into `System` (not a ScreenShots folder); the script collects them from there.
+- Themes (`forge_themes.py`) name stock packages. Before using a theme from another engine's toolkit, resolve every
+  material and mesh against the install (`ue2pkg.Install(root).package(pkg).find_path(rest)`): the `foundry` kit
+  is all in UT2003 too; only its song had to change to a UT2003 track.
 - `Build-Map.ps1 -Pre <file>` runs UnrealEd commands before the import, e.g. `TEXTURE IMPORT ... PACKAGE=X` and
   `OBJ SAVEPACKAGE PACKAGE=X FILE=...\Textures\X.utx` for textures drawn by code. The .utx ships with the map.
 
@@ -71,6 +75,9 @@ Traps:
 - `bHidden` does not hide everything a weapon base spawns (its sparkle effect stays): keep weapon bases out of the
   hero frustum.
 - Stock textures have almost no clean paint colours (yellow floor lines, olive, red): draw them as small textures.
+- A scene written for UT2004 names packages UT2003 lacks (e.g. `AS_Decos`, `BenTex02`, `X_AW-MechTex`,
+  `Terrain`): check every path against the install, swap textures (`tex_sheet.py` to compare) and build a
+  missing mesh from boxes at the same bounds.
 - Sky textures (SkyRenders) are clamped, and the engine samples BSP texels at `-((P - Origin) . U)`: point the
   vectors against the image axes with the origin at the min corner. Keep the sky cube outside the map's x/y
   footprint (BSP cuts split its faces and smear them) and place Sunlight inside the open room, not outside the

@@ -332,6 +332,8 @@ def read_map(path, inst=None, cuts=None):
                 links.append([s, t, p.get('reachFlags', 0), p.get('Distance', 0)])
 
     marks = [t['loc'] for t in things] + [p['loc'] for p in navpts.values()]
+    movers, gone = parked_scenery(movers, marks)
+    notes += [f'mover {n} left out: stays in place and nobody stands near it (scenery)' for n in gone]
     floors = cut_blockers(floors, blockers)
     floors = standable(floors, marks)
     floors = playable_floors(floors, marks, blockers=blockers)
@@ -416,6 +418,32 @@ def cut_blockers(floors, blockers):
     return out
 
 
+def parked_scenery(movers, marks, reach=900.0, below=48.0, above=420.0):
+    """Movers without position keyframes never travel: they are scenery (CTF-Maul: ships turning high above the
+    map). Keep one only if some item or navigation point stands on or near it, like standable() does for mesh
+    floors."""
+    from shapely.geometry import Point, Polygon
+    keep, gone = [], []
+    for mv in movers:
+        # rotating movers count as parked too (CTF-Maul's ships turn in place); a swinging door has marks next to it
+        z0 = mv.pop('_z0', mv['z'])
+        if mv['travel'] or mv['lift']:
+            keep.append(mv)
+            continue
+        try:
+            geom = Polygon([(p[0], p[1]) for p in mv['poly']]).buffer(0)
+        except Exception:  # noqa: BLE001
+            keep.append(mv)
+            continue
+        # anyone from just below its bottom to a jump above its top counts (doors stand on the floor next to marks)
+        z1 = mv['z']
+        if any(z0 - below <= m[2] <= z1 + above and geom.distance(Point(m[0], m[1])) <= reach for m in marks):
+            keep.append(mv)
+        else:
+            gone.append(mv['name'])
+    return keep, gone
+
+
 def standable(floors, marks, reach=900.0, below=48.0, above=420.0):
     """Static mesh and terrain faces count as floor only where the bots or items say people stand: some navigation
     point or item within `reach` (horizontally) whose height is between just below the face and a jump above it.
@@ -444,6 +472,13 @@ def standable(floors, marks, reach=900.0, below=48.0, above=420.0):
         else:
             geom = Point(sum(p[0] for p in f['v']) / len(f['v']), sum(p[1] for p in f['v']) / len(f['v']))
         z = f['z']
+        if f.get('src') == 'terrain':
+            # terrain reaches far, so judge it by its nearest marks only: hills outside the arena are within reach
+            # of a raised sniper perch at their height (DM-TokaraForest), but their nearest marks stand far below
+            near = sorted((geom.distance(pts[int(j)]), int(j)) for j in tree.query(geom.buffer(r)))[:3]
+            if any(z - below <= marks[j][2] <= z + above for d, j in near if d <= r):
+                out.append(f)
+            continue
         for j in tree.query(geom.buffer(r)):
             m = marks[int(j)]
             if z - below <= m[2] <= z + above and geom.distance(pts[int(j)]) <= r:
@@ -471,8 +506,9 @@ def mover_shape(meshes, props):
         return None
     travel = [props.get(f'KeyPos[{i}]') for i in range(1, 8) if props.get(f'KeyPos[{i}]')]
     lift = any(abs(t[2]) > 48 and abs(t[2]) > math.hypot(t[0], t[1]) for t in travel)
+    # _z0 (bottom) is for parked_scenery, not the JSON
     return dict(cls='Mover', poly=[list(c) for c in hull.exterior.coords], z=max(p[2] for p in W), travel=travel,
-                lift=lift)
+                lift=lift, _z0=min(p[2] for p in W))
 
 
 def link_teleporters(things):

@@ -39,6 +39,7 @@ var array<Note> Fly;
 var array<float> FlyLen;
 var float FlySpeed, FlyT, FlyHold;
 var float LastDiag;
+var bool bSettling;
 
 function PostBeginPlay()
 {
@@ -63,7 +64,9 @@ function PostBeginPlay()
     if (FlySpeed > 0)
         SortFly();
     Log("ForgeCam: " $ Cams.Length $ " viewpoints, " $ FilmCams.Length $ " film cameras, bot time " $ BotTime);
-    SetTimer(Settle, false);
+    // a short first step hides the HUD at once (UT2003's "Press FIRE" banner would otherwise open every take)
+    bSettling = true;
+    SetTimer(0.3, false);
 }
 
 static function string OptionOf(string URL, string Key, string Def)
@@ -145,6 +148,20 @@ function Timer()
     }
     if (PC.myHUD != None)
         PC.myHUD.bHideHUD = true;
+    if (bSettling)
+    {
+        if (PC.myHUD == None)
+        {
+            SetTimer(0.3, false);
+            return;
+        }
+        bSettling = false;
+        // films start the match and bring the bots in during the settle, so the first frame is a running match
+        if (FilmTime > 0)
+            StartWithBots();
+        SetTimer(Settle, false);
+        return;
+    }
     if (FlySpeed > 0)
     {
         if (FlyHold == 0)
@@ -207,6 +224,8 @@ function Timer()
         if (BotShots == 0)
         {
             Log("ForgeCam bots: waiting " $ BotTime $ " s");
+            // UT2003 keeps a spectator-only match in PendingMatch with no bots: start it and add them here
+            StartWithBots();
             BotShots = 1;
             SetTimer(BotTime, false);
             return;

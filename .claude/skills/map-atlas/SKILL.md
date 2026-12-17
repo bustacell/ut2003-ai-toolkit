@@ -15,3 +15,10 @@ Read `CLAUDE.md` and `README.md` first. Everything only reads the game install.
 
 Look at the PNGs before you report: floors that are scenery (roofs, beams) or missing floors show at a glance.
 Notes about parts that could not be read are in each atlas JSON (`notes`).
+
+What the reader leaves out on purpose (each mover left out is a line in `notes`):
+- lava and magma floors (material name), which are hazards, not floors;
+- movers wider than 6000 uu (rotating sky and cloud rings) and movers without position keyframes that nobody stands near (from their bottom to a jump above their top)
+  (ships turning high above CTF-Maul, debris in space on DM-Phobos2);
+- terrain whose three nearest items or path nodes stand far above or below it (hills outside the arena; a raised
+  sniper perch close by is not enough, as on DM-TokaraForest).

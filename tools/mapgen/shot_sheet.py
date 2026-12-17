@@ -16,6 +16,8 @@ def main():
     ap.add_argument('--only', default='')
     a = ap.parse_args()
     files = sorted(f for f in os.listdir(a.dir) if f.endswith('.png') and a.only in f)
+    if not files:
+        raise SystemExit(f'no screenshots in {a.dir}')
     h = a.w * 9 // 16
     rows = (len(files) + a.cols - 1) // a.cols
     sheet = Image.new('RGB', (a.cols * a.w, rows * h), (0, 0, 0))

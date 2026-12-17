@@ -25,7 +25,8 @@ $out = foreach ($l in (Get-Content -LiteralPath (Join-Path $sys 'UT2003.ini'))) 
 }
 Set-Content -LiteralPath $ini -Value $out -Encoding Ascii
 Copy-Item -Force -LiteralPath (Join-Path $sys 'User.ini') $userIni
-$shotDir = Join-Path $Root 'ScreenShots'
+# UT2003 writes ShotNNNNN.bmp into System (later engines use ScreenShots); look in both
+$shotDirs = @((Join-Path $Root 'ScreenShots'), $sys)
 $start = Get-Date
 # ${...}: PowerShell variable names may contain '?', so "$Map?Game" would be one (empty) variable
 $url = "${Map}?Game=${Game}?SpectatorOnly=1?Mutator=ForgeCam.ForgeCamMut?ForgeSettle=6"
@@ -44,7 +45,7 @@ $lines | Select-Object -Last 40
 $log | Select-String -Pattern 'Critical|Error:|Warning: Failed' | Select-Object -Last 10 | ForEach-Object Line
 $labels = @($lines | ForEach-Object { if ($_ -match 'ForgeCam (bot )?shot (\S+)\s*(.*)$') { if ($matches[1]) { "bot-$($matches[2])" } else { '{0:D2}-{1}' -f [int]$matches[2], $matches[3].Trim() } } })
 # OldUnreal's patch saves PNG, the original game BMP
-$shots = @(Get-ChildItem -LiteralPath $shotDir -File -ErrorAction SilentlyContinue |
+$shots = @(Get-ChildItem -LiteralPath $shotDirs -File -ErrorAction SilentlyContinue |
            Where-Object { $_.Name -match '^Shot\d+\.(png|bmp)$' -and $_.LastWriteTime -gt $start } | Sort-Object LastWriteTime)
 $dest = Join-Path $repo "output\mapgen\shots\$Map"
 New-Item -ItemType Directory -Force $dest | Out-Null

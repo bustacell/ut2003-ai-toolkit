@@ -65,9 +65,10 @@ and on both sides of a corner, or the curve cuts through walls. Start it on a ph
   lands in the take (mute notifications). A headset microphone can share the output's name: the recorder picks the
   device by id. The picker keeps the sound when every take has it and writes `reel.clips.json` (clip starts).
 - UT2003 keeps a match in PendingMatch ("Press FIRE to start") until a human is ready; a spectator never is, and
-  `?NumBots=` alone adds no bots. The director (`StartWithBots`) starts the match and adds bots up to NumBots when
-  it starts rolling; the log line `ForgeFilm: N bots, N with a pawn, game state ...` shows it worked. The settle
-  seconds before that show the "Press FIRE" banner: the picker's clips come from later.
+  `?NumBots=` alone adds no bots. The director (`StartWithBots`) starts the match and adds bots up to NumBots at
+  the start of the settle (the camera tour's bot phase does the same); the log line `ForgeFilm: N bots, N with a
+  pawn, game state ...` shows it worked. It also hides the HUD 0.3 s after the map loads, so the "Press FIRE"
+  banner does not open the take.
 - Smart App Control (Windows 11) blocks the 2003 binaries: the game and ucc exit at once with nothing logged.
 - UnrealScript has no exponent literals: `1e9` compiles silently as 1.
 - The stock chase camera in tight rooms ends up pressed into the bot or a wall; that is why pov and drone exist and

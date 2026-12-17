@@ -52,7 +52,7 @@ THEMES = {
         pit=dict(hue=8, sat=40, bright=160),
         fog=dict(color=(70, 62, 50), start=600, end=7500),
         ambient=dict(bright=10, hue=150, sat=170),
-        song='KR-RobotFactory',
+        song='KR-Chemical-Burn',
         # skybox: the four sides in clockwise order, roof, floor; rooms with an open sky (courtyards) and the sun
         sky=dict(sides=['SkyRenders.ElecFields.EFnorthb', 'SkyRenders.ElecFields.EFeastb',
                         'SkyRenders.ElecFields.EFsouthb', 'SkyRenders.ElecFields.EFwestb'],
