@@ -9,3 +9,4 @@ Thanks for looking. This is a small fan project; issues and pull requests are we
 - Keep UT2003 code here; UT99 and UT2004 code belong in their own toolkits: the engines and file formats differ.
 - Describe how you tested: which maps (and game types), which UT2003 version (patch, Bonus Pack).
 - `CLAUDE.md` lists the binary-format traps that are already solved. Please read it before debugging the readers.
+- Keep `.agents/skills` (Codex) and `.claude/skills` (Claude Code) in sync.
