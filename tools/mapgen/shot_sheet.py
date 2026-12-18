@@ -1,3 +1,4 @@
+# Shared file of the UT AI toolkits: one copy serves several games. Change it in the toolkit core, then sync.
 """Contact sheet of a map's ForgeCam screenshots: python shot_sheet.py <shots dir> <out.png> [--cols 4] [--w 480]"""
 import argparse
 import os

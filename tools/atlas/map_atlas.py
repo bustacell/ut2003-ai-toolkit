@@ -1,8 +1,9 @@
-r"""Map atlas for one map, several, or every map of a UT2003 install: reads each .ut2 (atlas_read.py) and draws its
+# Shared file of the UT AI toolkits: one copy serves several games. Change it in the toolkit core, then sync.
+r"""Map atlas for one map, several, or every map of a UT2003 or UT2004 install: reads each .ut2 (atlas_read.py) and draws its
 sheets (atlas_draw.py) into output\atlas\<map>\.
 
-  python tools\atlas\map_atlas.py DM-Asbestos CTF-Face3 --paths
-  python tools\atlas\map_atlas.py --all [--prefix BR-] [--jobs 6] [--skip-done]
+  python tools\atlas\map_atlas.py DM-Rankin CTF-FaceClassic --paths
+  python tools\atlas\map_atlas.py --all [--prefix ONS-] [--jobs 6] [--skip-done]
 
 --all leaves out maps that are not for playing (menu background, intro movies, tutorials, benchmark and effect
 demos; NOT_PLAYABLE). Each map runs in its own process, so one map that fails does not stop the batch; failures are
@@ -17,6 +18,8 @@ import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))  # tools folder: toolkit.py
+import toolkit  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 
@@ -59,11 +62,11 @@ def main(argv=None):
     ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument('--skip-done', action='store_true', help='skip maps whose atlas JSON already exists')
     ap.add_argument('--out', default=os.path.join(ROOT, 'output', 'atlas'))
-    ap.add_argument('--root', help='UT2003 folder (default: config.json ut2003Root)')
+    ap.add_argument('--root', help=f'{toolkit.NAME} folder (default: config.json {toolkit.ROOT_KEY})')
     a = ap.parse_args(argv)
     import atlas_read
     import ue2pkg
-    root = a.root or atlas_read.load_config().get('ut2003Root')
+    root = a.root or toolkit.root(atlas_read.load_config())
     inst = ue2pkg.Install(root)
     if a.all:
         todo = [p for p in inst.maps(a.prefix) if playable(os.path.basename(p)[:-4])]

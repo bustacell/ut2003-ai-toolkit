@@ -1,4 +1,5 @@
-"""Geometry of a UT2003 map: the level BSP, static meshes (in the map or in StaticMeshes\\*.usx) and terrain.
+# Shared file of the UT AI toolkits: one copy serves several games. Change it in the toolkit core, then sync.
+"""Geometry of a UT2003 or UT2004 map: the level BSP, static meshes (in the map or in StaticMeshes\\*.usx) and terrain.
 
 Layouts (UT2003 packages are version 120 (retail) and 121 (patch/bonus maps); UT2004 is 127/128. Worked out on the
 stock maps and cross-checked: every surface normal equals its node plane, every node's vertices are in range and

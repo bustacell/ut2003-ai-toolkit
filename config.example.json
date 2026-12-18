@@ -1,4 +1,6 @@
 {
   "player": "YourNick",
-  "ut2003Root": "C:\\Games\\UT2003"
+  "ut2003Root": "C:\\Games\\UT2003",
+  "unrealizer": "C:\\Tools\\unrealizer\\unrealizer.exe",
+  "blender": "C:\\Program Files\\Blender Foundation\\Blender\\blender.exe"
 }

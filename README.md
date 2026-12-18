@@ -102,6 +102,23 @@ Windows 11 Smart App Control blocks the 2003 game files (the game, UnrealEd and 
 any log). The map atlas only reads files and works either way; map generation and bot films need Smart App Control
 switched off (Windows Security > App & browser control). That is your decision to make.
 
+## Characters and maps to Blender (glTF)
+
+`tools\unrealizer.py` exports characters (with skeleton and every animation) and whole maps of your own UT2003 install
+to glTF, which Blender and most 3D programs open. It runs [Unrealizer](https://github.com/urpackage-org/Unrealizer), a
+separate GPL-3.0 program by other authors that is not part of this toolkit: download its Windows `.zip` from its
+releases page, unpack it anywhere and set `"unrealizer"` in `config.json` to the path of `unrealizer.exe`.
+
+```
+python tools\unrealizer.py check
+python tools\unrealizer.py list characters
+python tools\unrealizer.py character MercMaleA --preview
+python tools\unrealizer.py map DM-Asbestos --preview
+```
+
+Files go to `output\unrealizer\`; `--preview` also renders a still with Blender (`"blender"` in `config.json`). The
+exports are made from the game's own assets: keep them for your own projects, never commit or publish them.
+
 ## Not done yet
 
 - Level split tuning for some maps (stacked rooms that are one level, terrain maps).
