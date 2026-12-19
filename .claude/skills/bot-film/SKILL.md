@@ -21,12 +21,16 @@ PATH, Python with `opencv-python` and `numpy`. UT2003.ini and User.ini stay unto
    The game window takes the screen for the whole take and quits by itself; tell the user, and that the screen must
    stay unlocked with nothing in front of the window (the recorder grabs that screen area). Record 2-3 takes.
    Add `-Sound` for the game's own sound (see Traps).
-   Output: `output\mapgen\film\<Map>\take-<time>.mp4` + `.cuts.txt` (every cut: game seconds, bot, shot type).
+   Output: `output\mapgen\film\<Map>\take-<time>.mp4` + `.cuts.txt` (every cut: game seconds, bot, shot type;
+   every kill: `ForgeFilm kill <seconds> <killer|victim|off> <killer> > <victim>`, where the third word says whether
+   the bot on camera made the kill, died, or the kill happened elsewhere).
+   `-KeepRaw` keeps the raw MKV/WAV too. They always stay when a take went wrong; `Complete-Take.ps1` finishes them.
 3. **Check the takes** before anything else: pull a frame every few seconds into a contact sheet and look at it
    (start, middle, the last seconds). A take must show only the game.
 4. **Reel.** `python tools\mapgen\film_pick.py reel.mp4 take1.mp4 take2.mp4 --seconds 60 --clip 4.5`
    Writes the reel (1920x1080, 60 fps, fades) and `reel_sheet.png` (middle frame of every clip). Look at the sheet;
-   rerun with other takes or settings if clips show walls or nothing happening.
+   rerun with other takes or settings if clips show walls or nothing happening. Kills on camera raise a clip's score
+   (`--kill 0.6`; 0 = judge by the picture only), so fights and double kills come first.
 
 ## Director (ForgeCam URL options)
 
@@ -52,6 +56,13 @@ and on both sides of a corner, or the curve cuts through walls. Start it on a ph
 
 ## Traps
 
+- After an update of the toolkit, rebuild ForgeCam (`Build-ForgeCam.ps1`): an old `ForgeCam.u` logs no kills.
+- The game's process can live on for ten seconds and more after its window closed. The recorder therefore stops when the
+  WINDOW goes, not the process; otherwise the take ends with the desktop.
+- ffmpeg exits with 0 even when its input breaks off early. `Complete-Take.ps1` compares length, size and sound with the
+  raw recording and decodes the MP4 before it deletes anything.
+- The picker says "not certain" when it cannot match the log to the video (very short takes, few cuts): it then uses the
+  cuts it sees and ignores the kills. Takes of two minutes and more match reliably.
 - UT2003 game time runs 1.1x faster than real time (TimeDilation): 180 game seconds are about 164 s of video. The
   recorder uses wall-clock timestamps and a constant 60 fps, so takes play at true speed; the picker matches the log
   to the video with that factor.

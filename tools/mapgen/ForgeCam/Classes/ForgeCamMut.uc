@@ -8,7 +8,8 @@
 // bot views; NumBots=n adds the bots> ?ForgeKeep=1 (do not quit at the end).
 // ?ForgeFilm=<seconds>: director mode instead of the tour: follow the bots (behind view), cut to the bot that is
 // fighting every few seconds, stay on a bot that dies for a moment, quit after <seconds>. ?ForgeDist=<n> sets the
-// chase camera distance (PlayerController.CameraDist). ?ForgePov=<0..1>: share of first-person shots (default 0.6). Every cut is logged ("ForgeFilm cut <time> <bot>").
+// chase camera distance (PlayerController.CameraDist). ?ForgePov=<0..1>: share of first-person shots (default 0.6). Every cut is logged ("ForgeFilm cut <time> <bot>"),
+// and every kill ("ForgeFilm kill ...", see ForgeKills).
 // Note actors with Tag=ForgeFilm are fixed cameras: when there is no room behind a bot for the chase camera (or
 // now and then anyway) the director cuts to a fixed camera that sees the bot and pans with it.
 // ?ForgeFly=<speed uu/s>: camera flight instead: through the Note actors with Tag=ForgeFly in the order of the number
@@ -337,7 +338,7 @@ function Shoot(Controller C, float T)
             PC.bBehindView = false;
             PC.ClientSetBehindView(false);
             SetFOV(90);
-            Log("ForgeFilm cut " $ int((T - FilmStart) * 10) / 10.0 $ " " $ C.PlayerReplicationInfo.PlayerName $ " pov");
+            Log("ForgeFilm cut " $ (T - FilmStart) $ " " $ C.PlayerReplicationInfo.PlayerName $ " pov");
             return;
         }
         if (bRoom)
@@ -350,7 +351,7 @@ function Shoot(Controller C, float T)
             PC.bBehindView = true;
             PC.ClientSetBehindView(true);
             SetFOV(90);
-            Log("ForgeFilm cut " $ int((T - FilmStart) * 10) / 10.0 $ " " $ C.PlayerReplicationInfo.PlayerName $ " chase");
+            Log("ForgeFilm cut " $ (T - FilmStart) $ " " $ C.PlayerReplicationInfo.PlayerName $ " chase");
             return;
         }
         // no room: drone, a free spot around the bot, gliding after it (see Tick)
@@ -374,7 +375,7 @@ function Shoot(Controller C, float T)
         SetFOV(78);
         Kind = "drone";
     }
-    Log("ForgeFilm cut " $ int((T - FilmStart) * 10) / 10.0 $ " " $ C.PlayerReplicationInfo.PlayerName $ " " $ Kind);
+    Log("ForgeFilm cut " $ (T - FilmStart) $ " " $ C.PlayerReplicationInfo.PlayerName $ " " $ Kind);
 }
 
 // fixed cameras look down at most 18 degrees (steeper makes the walls lean), up at most 8
@@ -623,6 +624,7 @@ function Film()
 {
     local Controller C, Best;
     local float S, BestS, T;
+    local ForgeKills Kills;
 
     T = Level.TimeSeconds;
     if (FilmStart == 0)
@@ -630,6 +632,15 @@ function Film()
         FilmStart = T;
         if (OptionOf(Level.GetLocalURL(), "ForgeDist", "") != "")
             PC.CameraDist = float(OptionOf(Level.GetLocalURL(), "ForgeDist", "9"));
+        Kills = Spawn(class'ForgeKills');
+        if (Kills != None)
+        {
+            Kills.Cam = self;
+            if (Level.Game.GameRulesModifiers == None)
+                Level.Game.GameRulesModifiers = Kills;
+            else
+                Level.Game.GameRulesModifiers.AddGameRules(Kills);
+        }
         Log("ForgeFilm: rolling for " $ FilmTime $ " s");
         StartWithBots();
     }
