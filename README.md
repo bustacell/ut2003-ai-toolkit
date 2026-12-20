@@ -21,7 +21,8 @@ Tools for Unreal Tournament 2003, built the same way as the UT99 and UT2004 AI T
 
 - **Map atlas**: top-down floor plans (PNG + SVG) and website data for every `.ut2` map, read straight from the
   binary packages. All 53 playable stock and Bonus Pack maps draw.
-- **Map generation**: maps written as Python programs, built into playable `.ut2` files through UnrealEd.
+- **Map generation**: maps written as Python programs, built into playable `.ut2` files through UnrealEd:
+  a small example arena, deathmatch maps generated from a seed, or the scene of a photo.
 - **Bot film**: a director mutator follows the bots and cuts to the fights; the recorder films the game window and
   a picker cuts the best moments into a reel.
 
@@ -86,6 +87,14 @@ so `Build-Map.ps1` starts UnrealEd, sends `EXEC <command file>` to the command b
 window messages (no mouse or keyboard), waits for the saved map and closes the editor. The command file imports
 the `.t3d` and runs CSG, BSP, `PATHS DEFINE` and lighting. UnrealEd must be closed before a build.
 
+Beyond the example arena:
+- **Forge** makes a whole deathmatch map from a seed: rooms on several heights joined by corridors, stock static
+  meshes, lights, items and bot paths. `.\tools\mapgen\Forge-Map.ps1 -Map DM-Forge-One -Seed 7` generates, builds, checks
+  and photographs it.
+- **Photo to map** (`photo_scene.py`) rebuilds the scene of one photo, so an in-game shot from the same spot matches it.
+- Capture the flag: `flag_base()` and `start(team=...)` in `t3d.py` (tested in UT2004, not yet in UT2003).
+  The `/map-gen` skill has the steps and traps of all of these.
+
 ## Bot film
 
 ```powershell
@@ -120,9 +129,14 @@ python tools\unrealizer.py map DM-Asbestos --preview
 Files go to `output\unrealizer\`; `--preview` also renders a still with Blender (`"blender"` in `config.json`). The
 exports are made from the game's own assets: keep them for your own projects, never commit or publish them.
 
+## Tests
+
+```powershell
+python -m unittest discover -s tests      # made-up data, no game needed
+```
+
 ## Not done yet
 
 - Level split tuning for some maps (stacked rooms that are one level, terrain maps).
-- Map generation: `arena.py` (BSP and stock actors) is tested on UT2003. The forge generator (`forge*.py`,
-  `Forge-Map.ps1`) and photo-to-map came over from the UT2004 toolkit unchanged; their themes name UT2004 static
-  meshes and textures and still need UT2003 themes.
+- Map generation: no terrain, and no helpers yet for Bombing Run or Double Domination maps.
+- Forge has one theme so far (`foundry`). Themes and photo scenes written for UT2004 can name packages UT2003 lacks.
